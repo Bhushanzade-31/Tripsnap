@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Unlock downloads · TripSnap{% endblock %}
+{% block content %}
+<main class="mx-auto flex min-h-[calc(100vh-3rem)] max-w-lg items-center py-10">
+  <section class="w-full">
+    <a class="text-sm font-semibold text-slate-500 hover:text-trip-700" href="{% url 'album' album.id %}">← Back to album</a>
+    <div class="mb-7 mt-7 text-center"><div class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-3xl">🔒</div><h1 class="text-3xl font-extrabold tracking-tight">Enter download passkey</h1><p class="mt-2 text-sm leading-6 text-slate-500">Ask the album owner for the passkey. Once unlocked, downloads work for 10 minutes.</p></div>
+    <form method="post" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+      <label class="block space-y-2 text-sm font-semibold text-slate-700">Passkey<input class="block w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-normal outline-none focus:border-trip-600 focus:ring-4 focus:ring-trip-100 disabled:bg-slate-100" type="password" name="passkey" required autofocus {% if locked %}disabled{% endif %}></label>
+      <button class="w-full rounded-xl bg-trip-600 px-5 py-3 text-sm font-semibold text-white hover:bg-trip-700 disabled:cursor-not-allowed disabled:opacity-50" {% if locked %}disabled{% endif %}>Unlock downloads</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,6 @@
+<div class="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"{% if p.status == 'done' %} data-preview="{% url 'media' album.id p.id 'preview' %}" data-dl="{% url 'download_photo' album.id p.id %}" data-info="{{ p.uploader.name|default:'Unknown' }} · {{ p.filename }}"{% if member.is_owner or p.uploader_id == member.id %} data-del="{% url 'delete_photo' album.id p.id %}"{% endif %}{% endif %}>
+  {% if p.status == 'done' %}<img class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" loading="lazy" src="{% url 'media' album.id p.id 'thumb' %}" alt="">
+  {% elif p.status == 'error' %}<div class="grid h-full place-items-center p-4 text-center text-sm text-rose-700">⚠️ Can't read this file</div>
+  {% else %}<div class="grid h-full place-items-center p-4 text-center text-sm text-slate-500">⏳ Processing…</div>{% endif %}
+  <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-3 pb-3 pt-8 text-xs font-semibold text-white">{{ p.uploader.name|default:"?" }}</span>
+</div>

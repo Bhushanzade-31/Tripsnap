@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf" content="{{ csrf_token }}">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}TripSnap{% endblock %}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          trip: { 50: '#effaf7', 100: '#d8f2eb', 500: '#239987', 600: '#147f73', 700: '#116b63', 800: '#10564f' }
+        },
+        boxShadow: {
+          soft: '0 12px 35px rgba(15, 23, 42, .07)'
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body class="min-h-screen bg-[#fbfaf6] text-slate-900 antialiased">
+<div class="w !mx-0 !w-full !max-w-none px-4 sm:px-6 lg:px-8">
+  {% if messages %}{% for m in messages %}<div class="msg {{ m.tags }} mx-auto mt-4 max-w-6xl rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">{{ m }}</div>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</div>
+<script src="{% static 'core/app.js' %}"></script>
+</body>
+</html>

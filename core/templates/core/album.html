@@ -1,0 +1,110 @@
+{% extends "core/base.html" %}
+{% block title %}{{ album.name }} · TripSnap{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-6xl pb-12 pt-6 sm:pt-8">
+  <header class="mb-8 flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
+    <a href="{% url 'album' album.id %}" class="flex items-center gap-3">
+      <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-amber-100 text-2xl leading-none select-none" aria-hidden="true">
+          <span class="block translate-x-0 translate-y-0">🏖️</span>
+      </span>
+      <span><span class="block text-xl font-extrabold tracking-tight">TripSnap</span><span class="block text-xs text-slate-500">Albums / {{ album.name }}</span></span>
+    </a>
+    <div class="flex flex-wrap items-center gap-3">
+      {% if member.is_owner %}
+      <div class="flex max-w-[330px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
+        <div class="min-w-0"><small class="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Share invite link</small><span class="block truncate text-xs text-slate-700">{{ invite_url }}</span></div>
+        <button type="button" id="copy" class="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50">Copy</button>
+        <input id="inv" type="hidden" readonly value="{{ invite_url }}">
+      </div>
+      {% endif %}
+      <a href="{% url 'settings' album.id %}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">⚙️ Settings</a>
+      <div class="inline-flex shrink-0 items-center gap-2.5 rounded-full bg-slate-100 py-1 pl-1 pr-3.5">
+           <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-300 text-sm leading-none text-slate-700 select-none" aria-hidden="true">
+              <span class="block translate-x-0 translate-y-0">{% if member.is_owner %}👑{% else %}👤{% endif %}</span>
+           </span>
+           <span class="min-w-0 leading-tight">
+             <span class="block truncate text-xs font-semibold text-slate-800">{{ member.name }}</span>
+             <span class="block text-[11px] font-normal text-slate-500">{% if member.is_owner %}Owner{% else %}Member{% endif %}</span>
+           </span>
+      </div>
+    </div>
+  </header>
+
+  <section class="mb-7 space-y-2">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{{ album.name }}</h1>
+      <span class="rounded-full bg-trip-50 px-3 py-1 text-xs font-semibold text-trip-800">🔒 Private Album · AI Sorting Active</span>
+    </div>
+    <p class="text-sm text-slate-500">{{ total }} photos <span class="px-1">·</span> you are {{ member.name }}{% if member.is_owner %} (owner){% endif %}</p>
+  </section>
+
+  <div class="mb-7 flex flex-wrap gap-2.5">
+    <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-trip-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-trip-700">＋ Upload photos<input id="file" type="file" accept="image/*,.heic,.heif" multiple hidden data-url="{% url 'upload' album.id %}"></label>
+    <a href="{% url 'find_me' album.id %}" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">🤳 Find my photos</a>
+    {% if unlocked %}<a href="{% url 'download_zip' album.id %}?person=me" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">⬇️ My photos (ZIP)</a>
+    {% else %}<a href="{% url 'unlock' album.id %}" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50">🔒 Unlock downloads</a>{% endif %}
+  </div>
+  <div id="prog" class="mb-5 overflow-hidden rounded-xl border border-trip-100 bg-trip-50 p-3 text-sm text-trip-800" hidden><div id="progbar" class="h-2 rounded-full bg-trip-600"></div><span id="progtxt"></span></div>
+
+  <nav class="mb-5 flex gap-8 border-b border-slate-200 text-sm font-semibold">
+    <a class="border-b-2 px-1 pb-3 {% if tab == 'all' %}border-trip-600 text-trip-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}" href="?tab=all">All</a>
+    <a class="border-b-2 px-1 pb-3 {% if tab == 'people' %}border-trip-600 text-trip-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}" href="?tab=people">People</a>
+    <a class="border-b-2 px-1 pb-3 {% if tab == 'dups' %}border-trip-600 text-trip-700{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}" href="?tab=dups">Duplicates</a>
+  </nav>
+
+  {% if tab == 'people' %}
+    {% if not faces_installed %}<div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Face recognition isn't installed on this server yet. Run <code class="rounded bg-white px-1.5 py-0.5">pip install -r requirements-faces.txt</code> and restart.</div>{% endif %}
+    {% if persons %}
+    <div class="mb-6 flex flex-wrap gap-3">{% for pe in persons %}
+      <a class="flex min-w-40 items-center gap-3 rounded-xl border p-3 transition {% if selected and selected.pk == pe.pk %}border-trip-500 bg-trip-50{% else %}border-slate-200 bg-white hover:border-slate-300{% endif %}" href="?tab=people&person={{ pe.pk }}">
+        <img class="h-12 w-12 rounded-full object-cover" src="{% url 'face_crop' album.id pe.cover %}" alt=""><span><b class="block text-sm">{{ pe.display }}{% if member.person_id == pe.pk %} (you){% endif %}</b><small class="text-xs text-slate-500">{{ pe.n }} photos</small></span></a>
+    {% endfor %}</div>
+    {% else %}<div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 shadow-sm">No faces sorted yet. Upload photos with face recognition turned on.</div>{% endif %}
+    {% if selected %}
+    <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center gap-3">
+        <form method="post" action="{% url 'person_action' album.id selected.pk %}" class="flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="action" value="rename">
+          <input class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-trip-600 focus:ring-2 focus:ring-trip-100" name="label" value="{{ selected.label }}" placeholder="Name this person" maxlength="60"><button class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Save name</button></form>
+        <form method="post" action="{% url 'person_action' album.id selected.pk %}">{% csrf_token %}<input type="hidden" name="action" value="claim"><button class="rounded-lg bg-trip-600 px-4 py-2 text-sm font-semibold text-white hover:bg-trip-700">✋ This is me</button></form>
+        {% if others %}<form method="post" action="{% url 'person_action' album.id selected.pk %}" class="flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="action" value="merge">
+          <select name="target" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">{% for o in others %}<option value="{{ o.pk }}">{{ o.display }}</option>{% endfor %}</select><button class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Same person → merge</button></form>{% endif %}
+        <a class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50" href="{% url 'download_zip' album.id %}?person={{ selected.pk }}">⬇️ Download ZIP</a>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{% for p in photos %}{% include "core/_tile.html" %}{% endfor %}</div>
+    {% endif %}
+
+  {% elif tab == 'dups' %}
+    {% for g in groups %}
+    <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <span class="mb-4 inline-flex rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold tracking-wide text-amber-800">{% if g.exact %}EXACT DUPLICATE{% else %}SIMILAR / RE-SAVED{% endif %} · {{ g.photos|length }} copies</span>
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{% for p in g.photos %}<div>{% include "core/_tile.html" %}
+        <form class="mt-2" method="post" action="{% url 'dedupe' album.id %}">{% csrf_token %}<input type="hidden" name="ids" value="{{ g.ids }}"><input type="hidden" name="keep" value="{{ p.id }}">
+          <button class="w-full rounded-lg px-3 py-2 text-xs font-semibold {% if p.id == g.best %}bg-trip-600 text-white hover:bg-trip-700{% else %}border border-slate-300 bg-white text-slate-700 hover:bg-slate-50{% endif %}">{% if p.id == g.best %}Keep this (best){% else %}Keep this{% endif %}</button></form></div>{% endfor %}</div>
+      <small class="mt-4 block text-xs leading-relaxed text-slate-500">Nothing is deleted automatically. “Keep this” removes the other copies (only ones you uploaded, unless you're the owner).</small>
+    </div>
+    {% empty %}<div class="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm"><div class="mb-3 text-4xl">✨</div><h2 class="text-lg font-bold">No duplicates found</h2><p class="mt-1 text-sm text-slate-500">Your album is looking tidy.</p></div>{% endfor %}
+
+  {% else %}
+    <div class="mb-6 flex gap-2">
+      <a class="rounded-xl px-4 py-2.5 text-sm font-semibold {% if not mine %}bg-trip-600 text-white{% else %}border border-slate-300 bg-white text-slate-700{% endif %}" href="?tab=all">Everyone</a>
+      <a class="rounded-xl px-4 py-2.5 text-sm font-semibold {% if mine %}bg-trip-600 text-white{% else %}border border-slate-300 bg-white text-slate-700{% endif %}" href="?tab=all&mine=1">My uploads</a>
+    </div>
+    {% for day, plist in days %}
+      <h3 class="mb-3 mt-7 text-lg font-bold text-slate-800">{{ day|date:"D, j M Y" }}</h3>
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{% for p in plist %}{% include "core/_tile.html" %}{% endfor %}</div>
+    {% empty %}
+      <div class="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center shadow-soft sm:px-10">
+        <div class="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-2xl bg-trip-50 text-4xl">📸</div>
+        <h2 class="text-xl font-bold text-slate-900">No photos yet</h2>
+        <p class="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">Drag and drop your trip photos here or tap Upload photos to add the first ones.</p>
+        <label for="file" class="mt-5 inline-flex cursor-pointer rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Browse files</label>
+        <p class="mt-4 text-xs text-slate-400">Supports JPEG, PNG, HEIC up to 50MB</p>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div id="lb" hidden><div class="lb-in"><img id="lbimg" alt=""><div class="lb-bar"><span id="lbinfo"></span><a id="lbdl" class="btn">⬇️ Download</a><button id="lbdel" class="danger">Delete</button><button id="lbx">Close</button></div></div></div>
+  <div id="cfg" hidden data-pending="{{ pending }}" data-status="{% url 'status' album.id %}"></div>
+</main>
+{% endblock %}

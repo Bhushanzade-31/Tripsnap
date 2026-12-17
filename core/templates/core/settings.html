@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block title %}Settings · TripSnap{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-3xl py-8 sm:py-12">
+  <a class="text-sm font-semibold text-slate-500 hover:text-trip-700" href="{% url 'album' album.id %}">← Back to album</a>
+  <div class="mb-7 mt-7"><h1 class="text-3xl font-extrabold tracking-tight">⚙️ Settings &amp; privacy</h1><p class="mt-2 text-sm text-slate-500">Manage your privacy, album membership and owner options.</p></div>
+  <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-bold">Your face data</h2>
+    <p class="mt-2 text-sm text-slate-600">Face recognition for you: <b class="{% if member.face_consent %}text-trip-700{% else %}text-slate-500{% endif %}">{% if member.face_consent %}ON{% else %}OFF{% endif %}</b></p>
+    <form method="post" class="mt-5 flex flex-wrap gap-3">{% csrf_token %}
+      {% if member.face_consent %}<button class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50" name="action" value="consent_off">Turn off</button>{% else %}<button class="rounded-xl bg-trip-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-trip-700" name="action" value="consent_on">Turn on</button>{% endif %}
+      <button name="action" value="delete_faces" class="rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50" onclick="return confirm('Delete all your face data? This cannot be undone.')">Delete my face data</button>
+    </form>
+    <small class="mt-4 block text-xs leading-5 text-slate-500">“Delete my face data” removes your face cluster (set it with “This is me”) and the face data of photos you uploaded.</small>
+  </div>
+  <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-bold">Leave album</h2>
+    <form method="post" class="mt-4 space-y-4">{% csrf_token %}<input type="hidden" name="action" value="leave">
+      <label class="flex items-center gap-3 text-sm text-slate-600"><input class="h-4 w-4 rounded border-slate-300 text-trip-600" type="checkbox" name="delete_photos" value="1"> Also delete the photos I uploaded</label>
+      <button class="rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50" onclick="return confirm('Leave this album?')">Leave album</button></form>
+  </div>
+  {% if member.is_owner %}
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-bold">Owner controls</h2>
+    <form method="post" class="mt-5 flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="action" value="passkey"><input class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" type="password" name="passkey" placeholder="New download passkey" minlength="4" required><button class="rounded-xl bg-trip-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-trip-700">Change passkey</button></form>
+    <form method="post" class="mt-4 flex flex-wrap items-center gap-3">{% csrf_token %}<input type="hidden" name="action" value="strip"><label class="flex flex-1 items-center gap-3 text-sm text-slate-600"><input type="checkbox" name="strip_gps" value="1" {% if album.strip_gps %}checked{% endif %}> Remove GPS location from downloaded JPEGs</label><button class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Save</button></form>
+    <form method="post" class="mt-4 flex flex-wrap gap-2">{% csrf_token %}<input type="hidden" name="action" value="expiry"><input class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" name="days" type="number" min="0" placeholder="Delete album after N days (0 = never)"><button class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Set expiry</button></form>
+    <p class="mt-5 break-all rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Current invite: <code>{{ invite_url }}</code></p>
+    <form method="post" class="mt-3">{% csrf_token %}<button class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50" name="action" value="reset_invite" onclick="return confirm('The old link will stop working. Continue?')">Reset invite link</button></form>
+    <h3 class="mb-3 mt-7 text-sm font-bold uppercase tracking-wide text-slate-500">Members</h3>
+    <div class="space-y-2">{% for m in members %}<form method="post" class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2.5">{% csrf_token %}<span class="text-sm font-medium">{{ m.name }}{% if m.is_owner %} <span class="text-xs text-slate-400">(owner)</span>{% endif %}</span>{% if not m.is_owner %}<input type="hidden" name="member" value="{{ m.id }}"><button class="text-xs font-semibold text-rose-700 hover:underline" name="action" value="remove">Remove</button>{% endif %}</form>{% endfor %}</div>
+    <div class="mt-8 border-t border-rose-100 pt-5"><h3 class="text-sm font-bold text-rose-700">Danger zone</h3><form method="post" class="mt-3">{% csrf_token %}<button class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700" name="action" value="delete_album" onclick="return confirm('Delete the album and ALL photos?')">Delete album and all photos</button></form></div>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

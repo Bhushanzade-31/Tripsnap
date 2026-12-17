@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Join {{ album.name }} · TripSnap{% endblock %}
+{% block content %}
+<main class="mx-auto flex min-h-[calc(100vh-3rem)] max-w-xl items-center py-10">
+  <section class="w-full">
+    <div class="mb-7 text-center"><div class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-trip-100 text-3xl">🎉</div><h1 class="text-3xl font-extrabold tracking-tight">You're invited</h1><p class="mt-2 text-sm leading-6 text-slate-500">Enter your name and the album passkey to join <b class="text-slate-800">{{ album.name }}</b>.</p></div>
+    <form method="post" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-8">{% csrf_token %}
+      <label class="block space-y-2 text-sm font-semibold text-slate-700">Your name<input name="name" required autofocus placeholder="Enter your name" {% if locked %}disabled{% endif %} class="block w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-normal outline-none focus:border-trip-600 focus:ring-4 focus:ring-trip-100 disabled:bg-slate-100"></label>
+      <label class="block space-y-2 text-sm font-semibold text-slate-700">Album passkey<input name="passkey" type="password" required autocomplete="current-password" placeholder="Enter the passkey from the album owner" {% if locked %}disabled{% endif %} class="block w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-normal outline-none focus:border-trip-600 focus:ring-4 focus:ring-trip-100 disabled:bg-slate-100"></label>
+      <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700"><input class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-trip-600" type="checkbox" name="consent" value="1"> <span>I allow face recognition, so photos I upload are sorted by person and I can find my own photos with a selfie.</span></label>
+      <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-900">🔒 Faces are turned into numbers used only inside this album. No ads, no sharing, no other use. You can turn this off and delete your face data in Settings. Without consent you can still upload and view photos.</p>
+      <button class="w-full rounded-xl bg-trip-600 px-5 py-3 text-sm font-semibold text-white hover:bg-trip-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit" {% if locked %}disabled{% endif %}>Join album →</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

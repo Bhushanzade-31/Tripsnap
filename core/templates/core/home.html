@@ -1,0 +1,70 @@
+
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}TripSnap · One private album for the whole trip{% endblock %}
+{% block content %}
+<main class="mx-auto flex min-h-[calc(100vh-2rem)] max-w-6xl items-center py-8 sm:py-12">
+  <div class="grid w-full items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+    <section class="space-y-8">
+       <div class="flex items-center gap-3">
+         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-2xl shadow-sm">
+        🏖️
+         </div>
+         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">TripSnap </h1>
+      </div>
+      <div class="max-w-xl space-y-4">
+        <h1 class="text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">One private album for the whole trip.</h1>
+        <p class="max-w-lg text-base leading-7 text-slate-600">Everyone uploads, photos get sorted by face, duplicates get cleaned up.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-slate-700">✨ AI Face Sorting</span>
+        <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">🔒 Private &amp; Secure</span>
+        <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">🧹 Auto-Deduplication</span>
+      </div>
+      <div class="relative mx-auto h-[300px] max-w-[490px] sm:h-[350px] lg:mx-0">
+        <div class="absolute left-[4%] top-8 h-48 w-40 rotate-[-9deg] overflow-hidden rounded-xl border-[7px] border-white bg-white shadow-xl sm:h-56 sm:w-48">
+          <img class="h-full w-full object-cover" src="{% static 'core/images (1).jpg' %}" alt="Tropical beach trip">
+        </div>
+        <div class="absolute right-[7%] top-4 h-48 w-40 rotate-[8deg] overflow-hidden rounded-xl border-[7px] border-white bg-white shadow-xl sm:h-56 sm:w-48">
+           <img class="h-full w-full object-cover" src="{% static 'core/istockphoto-862664362-612x612.jpg' %}" alt="Friends travelling together">
+        </div>
+        <div class="absolute left-[25%] top-16 z-10 h-48 w-44 rotate-[3deg] overflow-hidden rounded-xl border-[7px] border-white bg-white shadow-2xl sm:left-[27%] sm:h-56 sm:w-52">
+          <img class="h-full w-full object-cover" src="{% static 'core/mesut-kaya-eOcyhe5-9sQ-unsplash.jpg' %}" alt="Friends travelling together">
+        </div>
+        
+        <span class="absolute left-[2%] top-[58%] z-20 rounded-full bg-purple-600 px-3 py-1 text-xs font-semibold text-white shadow-lg">● Sarah</span>
+        {% comment %} <span class="absolute right-[9%] top-[30%] z-20 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-lg">● Alex</span> {% endcomment %}
+        <span class="absolute right-[3%] top-[70%] z-20 rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white shadow-lg">● You</span>
+        <div class="absolute bottom-1 left-[3%] z-20 rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-lg">
+          <p class="text-sm font-bold text-slate-900">340 photos</p><p class="text-xs text-slate-500">sorted by face · 5 people</p>
+        </div>
+        <div class="absolute right-[2%] top-1 z-20 rounded-full border border-amber-100 bg-white px-4 py-2 text-xs font-semibold text-amber-800 shadow-lg">🧹 12 duplicates removed</div>
+      </div>
+    </section>
+
+    <section class="w-full">
+      <form method="post" class="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft sm:p-8">{% csrf_token %}
+        <div class="space-y-1">
+          <h2 class="text-xl font-bold text-slate-900">Create an album</h2>
+          <p class="text-xs text-slate-500">Get your group trip shared in seconds</p>
+        </div>
+        <label class="block space-y-2 text-xs font-semibold text-slate-700">Album name <span class="text-rose-500">*</span>
+          <input name="album_name" placeholder="Goa Trip 2026" required class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm font-normal text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-trip-600 focus:ring-4 focus:ring-trip-100">
+        </label>
+        <label class="block space-y-2 text-xs font-semibold text-slate-700">Your name
+          <input name="your_name" placeholder="e.g. Bhushan" required class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm font-normal text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-trip-600 focus:ring-4 focus:ring-trip-100">
+        </label>
+        <label class="block space-y-2 text-xs font-semibold text-slate-700">Download passkey
+          <input name="passkey" type="password" minlength="4" placeholder="Create a private download passkey" required class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm font-normal text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-trip-600 focus:ring-4 focus:ring-trip-100">
+          <small class="block rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-normal leading-relaxed text-amber-900">🔒 Friends need the invite link and this passkey to join the album. They will also enter it to unlock original photo downloads. Share it separately from the invite link.</small>
+        </label>
+        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-trip-100 bg-trip-50/70 p-3.5 text-xs leading-relaxed text-slate-700">
+          <input type="checkbox" name="consent" value="1" class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-trip-600 focus:ring-trip-500">
+          <span>I allow face recognition on photos I upload, so people can find their photos. Face data stays in this album and can be deleted any time.</span>
+        </label>
+        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-trip-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-trip-700 focus:outline-none focus:ring-4 focus:ring-trip-100">Create album <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}
