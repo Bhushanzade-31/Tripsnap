@@ -3,6 +3,7 @@
 Friends open one invite link, upload photos from their own phones at original quality, and the server sorts them
 by **person (face)**, finds **duplicates**, and lets each friend **find their own photos with a selfie**.
 Joining an album and downloading original photos both require the album **passkey**.
+<img width="1895" height="862" alt="image" src="https://github.com/user-attachments/assets/df219205-c64b-46c4-a2af-069f89bb6f14" />
 
 ## Run locally (2 minutes)
 ```bash
